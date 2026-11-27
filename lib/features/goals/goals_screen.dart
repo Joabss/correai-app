@@ -51,7 +51,7 @@ class GoalsScreen extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _create(context),
         icon: const Icon(Icons.add),
-        label: const Text('Nova meta'),
+        label: const Text('Novo desafio'),
       ),
       body: AsyncView<List<Goal>>(
         reloadOn: state,
@@ -59,7 +59,7 @@ class GoalsScreen extends StatelessWidget {
         builder: (context, goals, refresh) {
           if (goals.isEmpty) {
             return const Center(
-              child: Text('Nenhuma meta ativa. Crie a primeira!'),
+              child: Text('Nenhum desafio ativo. Crie o primeiro!'),
             );
           }
           return RefreshIndicator(
@@ -90,12 +90,25 @@ class GoalsScreen extends StatelessWidget {
                                   color: Colors.green,
                                 ),
                               IconButton(
-                                icon: const Icon(Icons.delete_outline),
-                                onPressed: () => _delete(context, g),
+                                tooltip: g.hasBadge
+                                    ? 'Desafio com medalha não pode ser apagado'
+                                    : 'Apagar desafio',
+                                icon: Icon(
+                                  g.hasBadge
+                                      ? Icons.lock_outline
+                                      : Icons.delete_outline,
+                                ),
+                                onPressed: g.hasBadge
+                                    ? null
+                                    : () => _delete(context, g),
                               ),
                             ],
                           ),
-                          Text('Meta: ${_targetText(g)}'),
+                          Text('Objetivo: ${_targetText(g)}'),
+                          if (g.hasBadge)
+                            const Text(
+                              'Medalha conquistada • desafio protegido',
+                            ),
                           Text(_currentText(g)),
                           if (g.percentage != null) ...[
                             const SizedBox(height: 8),
@@ -169,7 +182,7 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
   @override
   Widget build(BuildContext context) {
     return AlertDialog(
-      title: const Text('Nova meta'),
+      title: const Text('Novo desafio'),
       content: SingleChildScrollView(
         child: Column(
           mainAxisSize: MainAxisSize.min,
@@ -202,8 +215,8 @@ class _NewGoalDialogState extends State<_NewGoalDialog> {
                   : const TextInputType.numberWithOptions(decimal: true),
               decoration: InputDecoration(
                 labelText: switch (_type) {
-                  GoalType.distanceKm => 'Meta (km)',
-                  GoalType.activities => 'Meta (nº de atividades)',
+                  GoalType.distanceKm => 'Objetivo (km)',
+                  GoalType.activities => 'Objetivo (nº de atividades)',
                   GoalType.avgPace => 'Pace máximo (mm:ss por km)',
                 },
                 errorText: _error,

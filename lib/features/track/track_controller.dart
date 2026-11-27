@@ -12,12 +12,16 @@ class TrackController extends ChangeNotifier {
   final _stopwatch = Stopwatch();
   StreamSubscription<Position>? _sub;
   Timer? _ticker;
+  bool _disposed = false;
+  DateTime? _startedAt;
 
   TrackStatus status = TrackStatus.idle;
   String? error;
 
   double get km => _calc.km;
+  List<List<TrackPoint>> get segments => _calc.segments;
   int get elapsedSeconds => _stopwatch.elapsed.inSeconds;
+  DateTime? get startedAt => _startedAt;
 
   /// Average pace in seconds per km, or null before 50 m are covered.
   int? get paceSeconds =>
@@ -41,13 +45,38 @@ class TrackController extends ChangeNotifier {
     return true;
   }
 
+  Future<TrackPoint?> previewLocation() async {
+    error = null;
+    try {
+      if (!await _ensurePermission()) {
+        if (!_disposed) notifyListeners();
+        return null;
+      }
+      if (_disposed) return null;
+      final p = await Geolocator.getCurrentPosition(
+        locationSettings: const LocationSettings(
+          accuracy: LocationAccuracy.high,
+          timeLimit: Duration(seconds: 15),
+        ),
+      );
+      return TrackPoint(p.latitude, p.longitude, p.accuracy);
+    } on Exception {
+      error = 'Não foi possível obter a localização para o mapa.';
+      if (!_disposed) notifyListeners();
+      return null;
+    }
+  }
+
   Future<void> start() async {
     error = null;
-    if (!await _ensurePermission()) {
+    final permitted = await _ensurePermission();
+    if (_disposed) return;
+    if (!permitted) {
       notifyListeners();
       return;
     }
     _calc.reset();
+    _startedAt = DateTime.now();
     _stopwatch
       ..reset()
       ..start();
@@ -75,7 +104,16 @@ class TrackController extends ChangeNotifier {
         ).listen(
           (p) {
             if (status != TrackStatus.running) return;
-            if (_calc.add(TrackPoint(p.latitude, p.longitude, p.accuracy))) {
+            final previousCount = _calc.pointCount;
+            _calc.add(
+              TrackPoint(
+                p.latitude,
+                p.longitude,
+                p.accuracy,
+                time: p.timestamp,
+              ),
+            );
+            if (_calc.pointCount != previousCount) {
               notifyListeners();
             }
           },
@@ -100,7 +138,10 @@ class TrackController extends ChangeNotifier {
     if (status != TrackStatus.paused) return;
     _stopwatch.start();
     _listen();
-    _ticker ??= Timer.periodic(const Duration(seconds: 1), (_) => notifyListeners());
+    _ticker ??= Timer.periodic(
+      const Duration(seconds: 1),
+      (_) => notifyListeners(),
+    );
     status = TrackStatus.running;
     notifyListeners();
   }
@@ -120,12 +161,14 @@ class TrackController extends ChangeNotifier {
     finish();
     _calc.reset();
     _stopwatch.reset();
+    _startedAt = null;
     status = TrackStatus.idle;
     notifyListeners();
   }
 
   @override
   void dispose() {
+    _disposed = true;
     _sub?.cancel();
     _ticker?.cancel();
     super.dispose();

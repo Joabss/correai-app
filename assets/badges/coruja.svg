@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="g_coruja" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#a5b4fc"/>
+      <stop offset="1" stop-color="#3730a3"/>
+    </linearGradient>
+  </defs>
+  <polygon points="128.0,16.0 225.0,72.0 225.0,184.0 128.0,240.0 31.0,184.0 31.0,72.0" fill="#1e1b4b" stroke="#1e1b4b" stroke-width="18" stroke-linejoin="round"/>
+  <polygon points="128.0,24.0 218.1,76.0 218.1,180.0 128.0,232.0 37.9,180.0 37.9,76.0" fill="url(#g_coruja)" stroke="#3730a3" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="128.0,40.0 204.2,84.0 204.2,172.0 128.0,216.0 51.8,172.0 51.8,84.0" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 92 L128 52 L196 92 C170 80 150 76 128 76 C106 76 86 80 60 92 Z" fill="#ffffff" opacity=".18"/>
+  <g><path d="M142 70 A52 52 0 1 0 186 150 A42 42 0 1 1 142 70 Z" fill="#ffffff"/><path d="M168 82 l4 10 l10 4 l-10 4 l-4 10 l-4 -10 l-10 -4 l10 -4 Z" fill="#ffffff"/><circle cx="182" cy="122" r="4" fill="#ffffff"/></g>
+</svg>

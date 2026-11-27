@@ -1,11 +1,12 @@
 import 'dart:math' as math;
 
 class TrackPoint {
-  const TrackPoint(this.latitude, this.longitude, this.accuracy);
+  const TrackPoint(this.latitude, this.longitude, this.accuracy, {this.time});
 
   final double latitude;
   final double longitude;
   final double accuracy;
+  final DateTime? time;
 }
 
 /// Haversine distance in meters.
@@ -31,9 +32,15 @@ class TrackCalculator {
 
   TrackPoint? _last;
   double _meters = 0;
+  final List<List<TrackPoint>> _segments = [];
+  int _pointCount = 0;
 
   double get meters => _meters;
   double get km => _meters / 1000;
+  int get pointCount => _pointCount;
+  List<List<TrackPoint>> get segments => List.unmodifiable(
+    _segments.map((segment) => List<TrackPoint>.unmodifiable(segment)),
+  );
 
   /// Returns true when the point increased the distance.
   bool add(TrackPoint p) {
@@ -41,12 +48,16 @@ class TrackCalculator {
     final last = _last;
     if (last == null) {
       _last = p;
+      _segments.add([p]);
+      _pointCount++;
       return false;
     }
     final step = distanceMeters(last, p);
     if (step < math.max(minStep, p.accuracy / 4)) return false;
     _meters += step;
     _last = p;
+    _segments.last.add(p);
+    _pointCount++;
     return true;
   }
 
@@ -56,5 +67,7 @@ class TrackCalculator {
   void reset() {
     _last = null;
     _meters = 0;
+    _segments.clear();
+    _pointCount = 0;
   }
 }

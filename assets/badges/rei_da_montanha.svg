@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="g_rei_da_montanha" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#99f6e4"/>
+      <stop offset="1" stop-color="#0d9488"/>
+    </linearGradient>
+  </defs>
+  <polygon points="128.0,16.0 225.0,72.0 225.0,184.0 128.0,240.0 31.0,184.0 31.0,72.0" fill="#134e4a" stroke="#134e4a" stroke-width="18" stroke-linejoin="round"/>
+  <polygon points="128.0,24.0 218.1,76.0 218.1,180.0 128.0,232.0 37.9,180.0 37.9,76.0" fill="url(#g_rei_da_montanha)" stroke="#0d9488" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="128.0,40.0 204.2,84.0 204.2,172.0 128.0,216.0 51.8,172.0 51.8,84.0" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 92 L128 52 L196 92 C170 80 150 76 128 76 C106 76 86 80 60 92 Z" fill="#ffffff" opacity=".18"/>
+  <g><path d="M62 176 L108 100 L132 138 L152 110 L196 176 Z" fill="#ffffff"/><path d="M108 100 L120 120 L112 116 L104 124 L98 117 Z" fill="#134e4a" opacity=".35"/><path d="M108 100 V66" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/><path d="M108 66 L136 75 L108 84 Z" fill="#ffffff"/></g>
+</svg>

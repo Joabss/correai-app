@@ -39,13 +39,23 @@ class _AsyncViewState<T> extends State<AsyncView<T>> {
   }
 
   void _reload() {
-    if (mounted) setState(() => _future = widget.load());
+    if (mounted) {
+      setState(() {
+        _future = widget.load();
+      });
+    }
   }
 
   Future<void> _refresh() async {
     final next = widget.load();
-    setState(() => _future = next);
-    await next.catchError((_) => null as T);
+    setState(() {
+      _future = next;
+    });
+    await next.then<void>(
+      (_) {},
+      // FutureBuilder renders the failure; refresh must not fabricate a value of T.
+      onError: (Object error, StackTrace stackTrace) {},
+    );
   }
 
   @override

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="g_sequencia_7" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fca5a5"/>
+      <stop offset="1" stop-color="#dc2626"/>
+    </linearGradient>
+  </defs>
+  <polygon points="128.0,16.0 225.0,72.0 225.0,184.0 128.0,240.0 31.0,184.0 31.0,72.0" fill="#7f1d1d" stroke="#7f1d1d" stroke-width="18" stroke-linejoin="round"/>
+  <polygon points="128.0,24.0 218.1,76.0 218.1,180.0 128.0,232.0 37.9,180.0 37.9,76.0" fill="url(#g_sequencia_7)" stroke="#dc2626" stroke-width="6" stroke-linejoin="round"/>
+  <polygon points="128.0,40.0 204.2,84.0 204.2,172.0 128.0,216.0 51.8,172.0 51.8,84.0" fill="none" stroke="#ffffff" stroke-opacity=".35" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M60 92 L128 52 L196 92 C170 80 150 76 128 76 C106 76 86 80 60 92 Z" fill="#ffffff" opacity=".18"/>
+  <g><path d="M128 62 C150 94 176 112 170 148 C166 176 146 192 128 192 C106 192 86 176 86 148 C86 124 102 114 110 94 C116 110 120 118 128 124 C128 104 122 86 128 62 Z" fill="#ffffff"/><path d="M128 128 C140 144 152 154 148 168 C146 180 138 186 128 186 C116 186 108 178 108 166 C108 152 122 146 128 128 Z" fill="#dc2626"/></g>
+</svg>

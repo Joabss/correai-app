@@ -1,3 +1,17 @@
+class UserProfile {
+  const UserProfile({this.name, this.email, required this.anonymous});
+
+  final String? name;
+  final String? email;
+  final bool anonymous;
+
+  factory UserProfile.fromJson(Map<String, dynamic> json) => UserProfile(
+    name: json['name'] as String?,
+    email: json['email'] as String?,
+    anonymous: json['anonymous'] as bool,
+  );
+}
+
 enum ActivityType { run, walk }
 
 extension ActivityTypeX on ActivityType {
@@ -22,6 +36,7 @@ class Activity {
     required this.id,
     required this.type,
     required this.date,
+    this.startTime,
     required this.distanceKm,
     required this.durationSeconds,
     required this.avgPace,
@@ -33,6 +48,7 @@ class Activity {
   final String id;
   final ActivityType type;
   final DateTime date;
+  final String? startTime;
   final double distanceKm;
   final int durationSeconds;
   final String avgPace;
@@ -40,17 +56,29 @@ class Activity {
   final String? perceivedEffort;
   final String? notes;
 
-  factory Activity.fromJson(Map<String, dynamic> j) => Activity(
-    id: j['id'] as String,
-    type: ActivityTypeX.parse(j['type'] as String),
-    date: DateTime.parse(j['date'] as String),
-    distanceKm: (j['distanceKm'] as num).toDouble(),
-    durationSeconds: j['durationSeconds'] as int,
-    avgPace: j['avgPace'] as String? ?? '--:--',
-    trainingType: j['trainingType'] as String?,
-    perceivedEffort: j['perceivedEffort'] as String?,
-    notes: j['notes'] as String?,
-  );
+  factory Activity.fromJson(Map<String, dynamic> j) {
+    final startedAtValue = j['startedAt'] as String?;
+    final localStartedAt = startedAtValue == null
+        ? null
+        : DateTime.parse(startedAtValue).toLocal();
+    final localTime = localStartedAt == null
+        ? null
+        : '${localStartedAt.hour.toString().padLeft(2, '0')}:'
+              '${localStartedAt.minute.toString().padLeft(2, '0')}:'
+              '${localStartedAt.second.toString().padLeft(2, '0')}';
+    return Activity(
+      id: j['id'] as String,
+      type: ActivityTypeX.parse(j['type'] as String),
+      date: localStartedAt ?? DateTime.parse(j['date'] as String),
+      startTime: localTime ?? j['startTime'] as String?,
+      distanceKm: (j['distanceKm'] as num).toDouble(),
+      durationSeconds: j['durationSeconds'] as int,
+      avgPace: j['avgPace'] as String? ?? '--:--',
+      trainingType: j['trainingType'] as String?,
+      perceivedEffort: j['perceivedEffort'] as String?,
+      notes: j['notes'] as String?,
+    );
+  }
 }
 
 class ActivityPage {
@@ -153,6 +181,7 @@ class Goal {
     this.currentPace,
     this.percentage,
     required this.achieved,
+    this.achievedAt,
   });
 
   final String id;
@@ -164,6 +193,8 @@ class Goal {
   final String? currentPace;
   final double? percentage;
   final bool achieved;
+  final DateTime? achievedAt;
+  bool get hasBadge => achievedAt != null;
 
   factory Goal.fromJson(Map<String, dynamic> j) => Goal(
     id: j['id'] as String,
@@ -175,5 +206,69 @@ class Goal {
     currentPace: j['currentPace'] as String?,
     percentage: (j['percentage'] as num?)?.toDouble(),
     achieved: j['achieved'] as bool,
+    achievedAt: j['achievedAt'] == null
+        ? null
+        : DateTime.parse(j['achievedAt'] as String).toLocal(),
+  );
+}
+
+class PersonalRecord {
+  const PersonalRecord({required this.distanceKm, required this.efforts});
+
+  final double distanceKm;
+  final List<PersonalEffort> efforts;
+
+  String get label => switch (distanceKm) {
+    21.0975 => 'Meia maratona',
+    42.195 => 'Maratona',
+    _ => '${distanceKm.toInt()} km',
+  };
+
+  factory PersonalRecord.fromJson(Map<String, dynamic> json) => PersonalRecord(
+    distanceKm: (json['distanceKm'] as num).toDouble(),
+    efforts: (json['efforts'] as List)
+        .map((e) => PersonalEffort.fromJson(e as Map<String, dynamic>))
+        .toList(),
+  );
+}
+
+class PersonalEffort {
+  const PersonalEffort({
+    required this.activityId,
+    required this.durationSeconds,
+  });
+
+  final String activityId;
+  final double durationSeconds;
+
+  factory PersonalEffort.fromJson(Map<String, dynamic> json) => PersonalEffort(
+    activityId: json['activityId'] as String,
+    durationSeconds: (json['durationSeconds'] as num).toDouble(),
+  );
+}
+
+class Achievement {
+  const Achievement({
+    required this.code,
+    required this.name,
+    required this.description,
+    required this.unlocked,
+    this.unlockedAt,
+  });
+
+  final String code;
+  final String name;
+  final String description;
+  final bool unlocked;
+  final DateTime? unlockedAt;
+
+  factory Achievement.fromJson(Map<String, dynamic> json) => Achievement(
+    code: json['code'] as String,
+    name: json['name'] as String,
+    description: json['description'] as String,
+    unlocked: json['unlocked'] as bool,
+    unlockedAt: json['unlockedAt'] == null
+        ? null
+        : DateTime.parse(json['unlockedAt'] as String).toLocal(),
   );
 }

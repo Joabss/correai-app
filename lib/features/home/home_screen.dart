@@ -1,14 +1,22 @@
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 
 import '../../core/app_state.dart';
 import '../../core/async_view.dart';
 import '../../core/format.dart';
 import '../../models/models.dart';
+import 'achievements_section.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key, required this.state});
+  const HomeScreen({
+    super.key,
+    required this.state,
+    required this.onProfileTap,
+  });
 
   final AppState state;
+  final VoidCallback onProfileTap;
 
   @override
   Widget build(BuildContext context) {
@@ -22,10 +30,15 @@ class HomeScreen extends StatelessWidget {
       builder: (context, data, refresh) {
         final (summary, evolution) = data;
         return RefreshIndicator(
-          onRefresh: refresh,
+          onRefresh: () async {
+            await refresh();
+            state.dataChanged();
+          },
           child: ListView(
             padding: const EdgeInsets.all(16),
             children: [
+              _ProfileHeader(state: state, onTap: onProfileTap),
+              const SizedBox(height: 16),
               Text(
                 'Seu resumo',
                 style: Theme.of(context).textTheme.headlineSmall,
@@ -62,6 +75,8 @@ class HomeScreen extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 24),
+              AchievementsSection(state: state),
+              const SizedBox(height: 16),
               Text(
                 'Evolução semanal (km)',
                 style: Theme.of(context).textTheme.titleMedium,
@@ -74,6 +89,59 @@ class HomeScreen extends StatelessWidget {
       },
     );
   }
+}
+
+class _ProfileHeader extends StatelessWidget {
+  const _ProfileHeader({required this.state, required this.onTap});
+
+  final AppState state;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => AsyncView<(UserProfile, Uint8List?)>(
+    reloadOn: state,
+    load: () async {
+      final profile = await state.repository.profile();
+      final photo = await state.repository.profilePhoto();
+      return (profile, photo);
+    },
+    builder: (context, data, _) {
+      final (profile, photo) = data;
+      return Row(
+        children: [
+          IconButton(
+            tooltip: 'Abrir dados pessoais',
+            onPressed: onTap,
+            padding: EdgeInsets.zero,
+            icon: CircleAvatar(
+              radius: 28,
+              child: photo == null
+                  ? const Icon(Icons.person)
+                  : ClipOval(
+                      child: Image.memory(
+                        photo,
+                        width: 56,
+                        height: 56,
+                        fit: BoxFit.cover,
+                        errorBuilder: (_, _, _) =>
+                            const Icon(Icons.broken_image),
+                      ),
+                    ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              profile.name?.trim().isNotEmpty == true
+                  ? profile.name!
+                  : 'Usuário anônimo',
+              style: Theme.of(context).textTheme.titleLarge,
+            ),
+          ),
+        ],
+      );
+    },
+  );
 }
 
 class _StatCard extends StatelessWidget {
@@ -96,7 +164,13 @@ class _StatCard extends StatelessWidget {
               children: [
                 Icon(icon, size: 18),
                 const SizedBox(width: 6),
-                Text(label),
+                Expanded(
+                  child: Text(
+                    label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
+                ),
               ],
             ),
             const SizedBox(height: 6),

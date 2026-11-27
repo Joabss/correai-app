@@ -30,6 +30,29 @@ void main() {
     expect(c.meters, closeTo(111, 2));
   });
 
+  test('retains accepted points in separate segments and clears on reset', () {
+    final c = TrackCalculator();
+    final first = at(-23.000);
+    final second = at(-23.001);
+    final afterPause = at(-23.100);
+    c.add(first);
+    c.add(at(-23.010, acc: 80));
+    c.add(at(-23.00001));
+    c.add(second);
+    c.breakSegment();
+    c.add(afterPause);
+
+    expect(c.segments, [
+      [first, second],
+      [afterPause],
+    ]);
+    expect(c.pointCount, 3);
+    expect(() => c.segments.first.clear(), throwsUnsupportedError);
+    c.reset();
+    expect(c.segments, isEmpty);
+    expect(c.pointCount, 0);
+  });
+
   test('distance of one degree of latitude', () {
     expect(distanceMeters(at(0), at(1)), closeTo(111195, 100));
   });

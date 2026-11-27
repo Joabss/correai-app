@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../../core/app_state.dart';
 import '../../core/format.dart';
 import '../../models/models.dart';
+import '../register/register_screen.dart';
+import 'activity_route_screen.dart';
 
 class HistoryScreen extends StatefulWidget {
   const HistoryScreen({super.key, required this.state});
@@ -19,6 +21,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   int _page = 0;
   bool _hasMore = true;
   bool _loading = false;
+  int _generation = 0;
   String? _error;
 
   @override
@@ -39,30 +42,35 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> _reset() async {
+    _generation++;
     _items.clear();
     _page = 0;
     _hasMore = true;
+    _loading = false;
     await _loadMore();
   }
 
   Future<void> _loadMore() async {
     if (_loading || !_hasMore) return;
+    final generation = _generation;
     setState(() {
       _loading = true;
       _error = null;
     });
     try {
       final page = await widget.state.repository.activities(page: _page);
-      if (!mounted) return;
+      if (!mounted || generation != _generation) return;
       setState(() {
         _items.addAll(page.content);
         _hasMore = page.hasMore;
         _page++;
       });
     } catch (e) {
-      if (mounted) setState(() => _error = '$e');
+      if (mounted && generation == _generation) setState(() => _error = '$e');
     } finally {
-      if (mounted) setState(() => _loading = false);
+      if (mounted && generation == _generation) {
+        setState(() => _loading = false);
+      }
     }
   }
 
@@ -100,6 +108,28 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return Scaffold(
+      body: _body(),
+      floatingActionButton: FloatingActionButton.extended(
+        heroTag: 'add-activity',
+        onPressed: () => Navigator.of(context).push(
+          MaterialPageRoute<void>(
+            builder: (context) => Scaffold(
+              appBar: AppBar(title: const Text('Adicionar atividade')),
+              body: RegisterScreen(
+                state: widget.state,
+                onSaved: () => Navigator.of(context).pop(),
+              ),
+            ),
+          ),
+        ),
+        icon: const Icon(Icons.add),
+        label: const Text('Adicionar'),
+      ),
+    );
+  }
+
+  Widget _body() {
     if (_items.isEmpty && _loading) {
       return const Center(child: CircularProgressIndicator());
     }
@@ -139,6 +169,12 @@ class _HistoryScreenState extends State<HistoryScreen> {
           final a = _items[i];
           final d = a.date;
           return ListTile(
+            onTap: () => Navigator.of(context).push(
+              MaterialPageRoute<void>(
+                builder: (_) =>
+                    ActivityRouteScreen(state: widget.state, id: a.id),
+              ),
+            ),
             leading: Icon(
               a.type == ActivityType.run
                   ? Icons.directions_run
@@ -149,6 +185,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
             ),
             subtitle: Text(
               '${d.day.toString().padLeft(2, '0')}/${d.month.toString().padLeft(2, '0')}/${d.year}'
+              '${a.startTime != null ? ' • início ${a.startTime!.substring(0, 5)}' : ''}'
               ' • pace ${a.avgPace}'
               '${a.trainingType != null ? ' • ${trainingTypes[a.trainingType] ?? a.trainingType}' : ''}',
             ),
