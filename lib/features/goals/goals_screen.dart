@@ -4,6 +4,7 @@ import '../../core/app_state.dart';
 import '../../core/async_view.dart';
 import '../../core/format.dart';
 import '../../models/models.dart';
+import '../challenges/shared_challenges_screen.dart';
 
 class GoalsScreen extends StatelessWidget {
   const GoalsScreen({super.key, required this.state});
@@ -53,79 +54,100 @@ class GoalsScreen extends StatelessWidget {
         icon: const Icon(Icons.add),
         label: const Text('Novo desafio'),
       ),
-      body: AsyncView<List<Goal>>(
-        reloadOn: state,
-        load: state.repository.goals,
-        builder: (context, goals, refresh) {
-          if (goals.isEmpty) {
-            return const Center(
-              child: Text('Nenhum desafio ativo. Crie o primeiro!'),
-            );
-          }
-          return RefreshIndicator(
-            onRefresh: refresh,
-            child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
-              children: [
-                for (final g in goals)
-                  Card(
-                    child: Padding(
-                      padding: const EdgeInsets.all(16),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  '${g.type.label} • ${g.period.label}',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium,
-                                ),
-                              ),
-                              if (g.achieved)
-                                const Icon(
-                                  Icons.check_circle,
-                                  color: Colors.green,
-                                ),
-                              IconButton(
-                                tooltip: g.hasBadge
-                                    ? 'Desafio com medalha não pode ser apagado'
-                                    : 'Apagar desafio',
-                                icon: Icon(
-                                  g.hasBadge
-                                      ? Icons.lock_outline
-                                      : Icons.delete_outline,
-                                ),
-                                onPressed: g.hasBadge
-                                    ? null
-                                    : () => _delete(context, g),
-                              ),
-                            ],
-                          ),
-                          Text('Objetivo: ${_targetText(g)}'),
-                          if (g.hasBadge)
-                            const Text(
-                              'Medalha conquistada • desafio protegido',
-                            ),
-                          Text(_currentText(g)),
-                          if (g.percentage != null) ...[
-                            const SizedBox(height: 8),
-                            LinearProgressIndicator(
-                              value: (g.percentage! / 100).clamp(0.0, 1.0),
-                              minHeight: 8,
-                              borderRadius: BorderRadius.circular(4),
-                            ),
-                          ],
-                        ],
-                      ),
-                    ),
-                  ),
-              ],
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 8, 16, 0),
+            child: OutlinedButton.icon(
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute<void>(
+                  builder: (_) => SharedChallengesScreen(state: state),
+                ),
+              ),
+              icon: const Icon(Icons.people_outline),
+              label: const Text('Desafios compartilhados'),
             ),
-          );
-        },
+          ),
+          Expanded(
+            child: AsyncView<List<Goal>>(
+              reloadOn: state,
+              load: state.repository.goals,
+              builder: (context, goals, refresh) {
+                if (goals.isEmpty) {
+                  return const Center(
+                    child: Text('Nenhum desafio ativo. Crie o primeiro!'),
+                  );
+                }
+                return RefreshIndicator(
+                  onRefresh: refresh,
+                  child: ListView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 88),
+                    children: [
+                      for (final g in goals)
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Row(
+                                  children: [
+                                    Expanded(
+                                      child: Text(
+                                        '${g.type.label} • ${g.period.label}',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .titleMedium,
+                                      ),
+                                    ),
+                                    if (g.achieved)
+                                      const Icon(
+                                        Icons.check_circle,
+                                        color: Colors.green,
+                                      ),
+                                    IconButton(
+                                      tooltip: g.hasBadge
+                                          ? 'Desafio com medalha não pode ser apagado'
+                                          : 'Apagar desafio',
+                                      icon: Icon(
+                                        g.hasBadge
+                                            ? Icons.lock_outline
+                                            : Icons.delete_outline,
+                                      ),
+                                      onPressed: g.hasBadge
+                                          ? null
+                                          : () => _delete(context, g),
+                                    ),
+                                  ],
+                                ),
+                                Text('Objetivo: ${_targetText(g)}'),
+                                if (g.hasBadge)
+                                  const Text(
+                                    'Medalha conquistada • desafio protegido',
+                                  ),
+                                Text(_currentText(g)),
+                                if (g.percentage != null) ...[
+                                  const SizedBox(height: 8),
+                                  LinearProgressIndicator(
+                                    value: (g.percentage! / 100).clamp(
+                                      0.0,
+                                      1.0,
+                                    ),
+                                    minHeight: 8,
+                                    borderRadius: BorderRadius.circular(4),
+                                  ),
+                                ],
+                              ],
+                            ),
+                          ),
+                        ),
+                    ],
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
       ),
     );
   }

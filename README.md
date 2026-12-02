@@ -10,6 +10,7 @@ App Flutter (Android) para a [correai-api](../correai-api): registro de corridas
 - **Gravar**: cronômetro com GPS (iniciar, pausar, retomar, finalizar ou cancelar). Cancelar pede confirmação antes de descartar tempo e percurso sem salvar atividade. Se desistir do cancelamento, mantém o estado anterior (em andamento ou pausado). Calcula distância e pace em tempo real, ignora leituras imprecisas (>30 m) e o intervalo em pausa, e roda em segundo plano com notificação. Ao finalizar, escolha o tipo e salve.
 - **Registro manual**: acessível em Atividades, sem GPS: tipo, distância, duração (`mm:ss` ou `h:mm:ss`), tipo de treino, esforço, notas e foto opcional pela câmera.
 - **Desafios**: distância, atividades e pace médio (semanal ou mensal), com progresso. Conquistar gera medalha permanente, mesmo após editar/apagar atividades. Desafios com medalha ficam protegidos contra remoção; um novo desafio do mesmo tipo/período mantém os conquistados. Preserva os contratos `/goals`.
+- **Desafios compartilhados**: acessíveis pela tela de desafios pessoais. Consulte desafios publicados, adira durante o período, acompanhe o progresso e veja as badges conquistadas. Crie e confira rascunhos antes de publicar; a publicação é irreversível. A tela de comunidade permite pesquisar e criar grupos, aderir ou sair, solicitar e aceitar amizades e bloquear ou desbloquear usuários.
 - **Conquistas**: aba independente dos desafios, com vitrine de 19 badges hexagonais (`GET /achievements/me`). Badges desbloqueadas aparecem coloridas; as bloqueadas ficam em cinza com cadeado. Toque em qualquer badge para ver nome, descrição e data de conquista. O desbloqueio é automático conforme o histórico de atividades (distâncias, sequências de dias, horário, recorde pessoal batido etc.) e é permanente.
 - **Configurações**: acessível pelo menu lateral (ícone de três linhas), fora da navegação inferior; Voltar retorna ao Início. Toque na foto para ampliá-la, usar zoom e escolher **Tirar nova foto** ou **Escolher da galeria**, sem entrar na edição de dados. Solicite a edição para alterar nome, e-mail ou converter conta anônima; tema claro, escuro ou conforme o aparelho, com paleta laranja ou vibrante. A alteração de e-mail exige a senha atual. A opção Sair remove a sessão do aparelho; finalize ou descarte uma gravação antes de sair.
 
@@ -48,12 +49,24 @@ Atualize a API antes de usar o app com esses endpoints.
 Mantenha a tela aberta até concluir o envio: as fotos pendentes e o estado de nova tentativa
 não são recuperados se o Android encerrar o processo do app durante a captura ou o envio.
 
-### Medalhas de desafios e recordes pessoais
+### Desafios compartilhados e recordes pessoais
 
-As imagens de conquistas de desafios são PNG privados gerados pela API (`GET /goals/badges` e
-`GET /goals/{id}/badge`) e aparecem na aba Desafios junto ao desafio concluído.
-O progresso e o período da conquista são preservados, não reiniciados a cada semana.
-Essas medalhas são independentes da aba **Conquistas** (badges do catálogo fixo).
+Metas pessoais concluídas permanecem em `/goals/badges`, sem imagem PNG. São
+independentes das badges fixas da aba **Conquistas** e das badges de desafios compartilhados.
+
+Em **Desafios compartilhados**, use **Meus rascunhos** para criar ou editar um
+desafio para amizades ou um grupo; administradores também podem selecionar o público
+global e criar modelos de badge com nome, descrição, cor hexadecimal e um dos dois
+ícones disponíveis. A imagem SVG é gerada pela API; não há upload de SVG. A seleção
+de grupo usa o UUID exibido na pesquisa de grupos. Para amizades e bloqueios, informe
+o UUID da outra pessoa: a API ainda não oferece busca de usuários.
+
+É necessário aderir durante o período. Contam atividades realizadas e cadastradas
+no período, inclusive antes da adesão; o resultado não muda após o encerramento.
+Perder acesso ao desafio não remove badges conquistadas. O fuso de novos desafios
+é `America/Sao_Paulo`; na edição, o fuso existente é preservado. A confirmação de
+publicação recarrega o rascunho, mas a API não oferece controle de versão para
+impedir alterações simultâneas entre a conferência e a publicação.
 
 Em **Recordes pessoais** (Início), expanda para ver ouro, prata e bronze nos três melhores
 tempos dos trechos de 5 km, 10 km, meia maratona (21,0975 km) e maratona (42,195 km),
@@ -81,7 +94,7 @@ Atualize a API (incluindo a migração `V10`) antes de instalar esta versão do 
 lib/
   core/       cliente HTTP, repositório, estado compartilhado, formatação
   models/     modelos da API
-  features/   auth, home, history, track (GPS), register, goals, profile
+  features/   auth, home, history, track (GPS), register, goals, challenges, profile
 ```
 
 ## Qualidade
