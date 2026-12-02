@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import '../models/models.dart';
+import '../models/community.dart';
+import '../models/shared_challenge.dart';
 import 'api_client.dart';
 
 class CorreAiRepository {
@@ -183,11 +185,157 @@ class CorreAiRepository {
       .map((e) => Goal.fromJson(e as Map<String, dynamic>))
       .toList();
 
-  Future<Uint8List> badgeImage(String id) async {
-    final bytes = await _api.getBytes(
-      '/goals/${Uri.encodeComponent(id)}/badge',
+  Future<ApiPage<SharedChallenge>> sharedChallenges({int page = 0}) async =>
+      ApiPage.fromJson(
+        await _api.get('/challenges', query: {'page': '$page', 'size': '20'})
+            as Map<String, dynamic>,
+        SharedChallenge.fromJson,
+      );
+
+  Future<ApiPage<SharedChallenge>> challengeDrafts({int page = 0}) async =>
+      ApiPage.fromJson(
+        await _api.get(
+          '/challenge-drafts',
+          query: {'page': '$page', 'size': '20'},
+        ) as Map<String, dynamic>,
+        SharedChallenge.fromJson,
+      );
+
+  Future<SharedChallenge> challengeDraft(String id) async =>
+      SharedChallenge.fromJson(
+        await _api.get('/challenge-drafts/${Uri.encodeComponent(id)}')
+            as Map<String, dynamic>,
+      );
+
+  Future<ApiPage<BadgeTemplate>> badgeTemplates({int page = 0}) async =>
+      ApiPage.fromJson(
+        await _api.get(
+          '/badge-templates',
+          query: {'page': '$page', 'size': '20'},
+        ) as Map<String, dynamic>,
+        BadgeTemplate.fromJson,
+      );
+
+  Future<void> createBadgeTemplate({
+    required String name,
+    required String description,
+    required String icon,
+    required String color,
+  }) async {
+    await _api.post('/badge-templates', {
+      'name': name,
+      'description': description,
+      'icon': icon,
+      'color': color,
+    });
+  }
+
+  Future<bool> isAdmin() async =>
+      (await _api.get('/admin/role') as Map<String, dynamic>)['role'] ==
+      'ADMIN';
+
+  Future<String> currentUserId() async =>
+      (await _api.get('/users/me') as Map<String, dynamic>)['id'] as String;
+
+  Future<ApiPage<CommunityGroup>> searchGroups(
+    String name, {
+    int page = 0,
+  }) async => ApiPage.fromJson(
+    await _api.get(
+      '/groups',
+      query: {'name': name, 'page': '$page', 'size': '20'},
+    ) as Map<String, dynamic>,
+    CommunityGroup.fromJson,
+  );
+
+  Future<void> createGroup(String name) async =>
+      _api.post('/groups', {'name': name});
+
+  Future<void> joinGroup(String id) async =>
+      _api.put('/groups/${Uri.encodeComponent(id)}/membership', {});
+
+  Future<void> leaveGroup(String id) =>
+      _api.delete('/groups/${Uri.encodeComponent(id)}/membership');
+
+  Future<ApiPage<Friendship>> friendships({int page = 0}) async =>
+      ApiPage.fromJson(
+        await _api.get('/friendships', query: {'page': '$page', 'size': '20'})
+            as Map<String, dynamic>,
+        Friendship.fromJson,
+      );
+
+  Future<ApiPage<String>> blockedUsers({int page = 0}) async {
+    final json = await _api.get(
+      '/friendships/blocks',
+      query: {'page': '$page', 'size': '20'},
+    ) as Map<String, dynamic>;
+    return ApiPage(
+      content: (json['content'] as List).cast<String>(),
+      page: json['page'] as int,
+      totalPages: json['totalPages'] as int,
     );
-    if (bytes == null) throw ApiException('A medalha não está disponível.');
+  }
+
+  Future<void> requestFriendship(String id) async =>
+      _api.put('/friendships/${Uri.encodeComponent(id)}/request', {});
+
+  Future<void> acceptFriendship(String id) async =>
+      _api.put('/friendships/${Uri.encodeComponent(id)}/accept', {});
+
+  Future<void> removeFriendship(String id) =>
+      _api.delete('/friendships/${Uri.encodeComponent(id)}');
+
+  Future<void> blockUser(String id) async =>
+      _api.put('/friendships/${Uri.encodeComponent(id)}/block', {});
+
+  Future<void> unblockUser(String id) =>
+      _api.delete('/friendships/${Uri.encodeComponent(id)}/block');
+
+  Future<void> saveChallengeDraft(
+    Map<String, Object?> data, {
+    String? id,
+  }) async {
+    if (id == null) {
+      await _api.post('/challenge-drafts', data);
+    } else {
+      await _api.put('/challenge-drafts/${Uri.encodeComponent(id)}', data);
+    }
+  }
+
+  Future<void> publishChallenge(String id) async {
+    await _api.post('/challenge-drafts/${Uri.encodeComponent(id)}/publish', {});
+  }
+
+  Future<ChallengeDetails> sharedChallenge(String id) async =>
+      ChallengeDetails.fromJson(
+        await _api.get('/challenges/${Uri.encodeComponent(id)}')
+            as Map<String, dynamic>,
+      );
+
+  Future<ChallengeDetails> joinSharedChallenge(String id) async =>
+      ChallengeDetails.fromJson(
+        await _api.put(
+          '/challenges/${Uri.encodeComponent(id)}/participation',
+          {},
+        ) as Map<String, dynamic>,
+      );
+
+  Future<ApiPage<ChallengeBadge>> challengeBadges({int page = 0}) async =>
+      ApiPage.fromJson(
+        await _api.get(
+          '/challenge-badges/me',
+          query: {'page': '$page', 'size': '20'},
+        ) as Map<String, dynamic>,
+        ChallengeBadge.fromJson,
+      );
+
+  Future<Uint8List> challengeBadgeImage(String id) async {
+    final bytes = await _api.getBytes(
+      '/badge-templates/${Uri.encodeComponent(id)}/image',
+    );
+    if (bytes == null) {
+      throw ApiException('A imagem da badge não está disponível.');
+    }
     return bytes;
   }
 
