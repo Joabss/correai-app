@@ -1,6 +1,7 @@
 import 'dart:typed_data';
 
 import '../models/models.dart';
+import '../models/coach.dart';
 import '../models/community.dart';
 import '../models/shared_challenge.dart';
 import 'api_client.dart';
@@ -180,6 +181,37 @@ class CorreAiRepository {
       });
 
   Future<void> deleteGoal(String id) => _api.delete('/goals/$id');
+
+  /// Limits of `POST /coach/ask`.
+  static const coachQuestionMaxLength = 500;
+  static const coachHistoryMaxMessages = 10;
+
+  /// The API keeps no conversation state, so the last messages go in [history]
+  /// (oldest first). The server waits up to 90s for the model.
+  Future<CoachReply> askCoach(
+    String question,
+    List<CoachMessage> history,
+  ) async {
+    final recent = history.length > coachHistoryMaxMessages
+        ? history.sublist(history.length - coachHistoryMaxMessages)
+        : history;
+    try {
+      return CoachReply.fromJson(
+        await _api.post('/coach/ask', {
+          'question': question,
+          'history': [for (final m in recent) m.toJson()],
+        }, timeout: const Duration(seconds: 100)) as Map<String, dynamic>,
+      );
+    } on ApiException catch (e) {
+      if (e.statusCode == 503) {
+        throw ApiException(
+          'O coach está indisponível no momento. Tente novamente em instantes.',
+          statusCode: 503,
+        );
+      }
+      rethrow;
+    }
+  }
 
   Future<List<Goal>> badges() async => (await _api.get('/goals/badges') as List)
       .map((e) => Goal.fromJson(e as Map<String, dynamic>))

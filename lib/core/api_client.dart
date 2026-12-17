@@ -172,8 +172,9 @@ class ApiClient {
   Future<dynamic> get(String path, {Map<String, String>? query}) =>
       _jsonRequest('GET', path, query: query);
 
-  Future<dynamic> post(String path, Object body) =>
-      _jsonRequest('POST', path, body: body);
+  /// [timeout] overrides the default response timeout for slow endpoints.
+  Future<dynamic> post(String path, Object body, {Duration? timeout}) =>
+      _jsonRequest('POST', path, body: body, timeout: timeout);
 
   Future<dynamic> put(String path, Object body) =>
       _jsonRequest('PUT', path, body: body);
@@ -224,16 +225,21 @@ class ApiClient {
     Object? body,
     Map<String, String>? query,
     bool auth = true,
+    Duration? timeout,
   }) async {
-    final response = await _request(() {
-      final request = http.Request(method, _uri(path, query));
-      request.headers['Accept'] = 'application/json';
-      if (body != null) {
-        request.headers['Content-Type'] = 'application/json';
-        request.body = jsonEncode(body);
-      }
-      return request;
-    }, auth: auth);
+    final response = await _request(
+      () {
+        final request = http.Request(method, _uri(path, query));
+        request.headers['Accept'] = 'application/json';
+        if (body != null) {
+          request.headers['Content-Type'] = 'application/json';
+          request.body = jsonEncode(body);
+        }
+        return request;
+      },
+      auth: auth,
+      timeout: timeout,
+    );
     _checkResponse(response);
     if (response.bodyBytes.isEmpty) return null;
     return jsonDecode(utf8.decode(response.bodyBytes));
@@ -242,10 +248,11 @@ class ApiClient {
   Future<http.Response> _request(
     http.BaseRequest Function() build, {
     bool auth = true,
+    Duration? timeout,
   }) async {
     final usedToken = _token;
     final sessionVersion = _sessionVersion;
-    var response = await _sendRequest(build, auth ? usedToken : null);
+    var response = await _sendRequest(build, auth ? usedToken : null, timeout);
     if (auth &&
         response.statusCode == 401 &&
         _refreshToken != null &&
@@ -253,7 +260,7 @@ class ApiClient {
         _sessionVersion == sessionVersion) {
       if (_token == usedToken) await _refresh();
       if (!_loggingOut && _sessionVersion == sessionVersion) {
-        response = await _sendRequest(build, _token);
+        response = await _sendRequest(build, _token, timeout);
       }
     }
     return response;
@@ -261,14 +268,17 @@ class ApiClient {
 
   Future<http.Response> _sendRequest(
     http.BaseRequest Function() build,
-    String? token,
-  ) async {
+    String? token, [
+    Duration? timeout,
+  ]) async {
     final request = build();
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
     try {
       return await http.Response.fromStream(
-        await _client.send(request).timeout(const Duration(seconds: 15)),
-      ).timeout(const Duration(seconds: 30));
+        await _client
+            .send(request)
+            .timeout(timeout ?? const Duration(seconds: 15)),
+      ).timeout(timeout ?? const Duration(seconds: 30));
     } on TimeoutException {
       throw ApiException('Tempo de conexão com o servidor esgotado.');
     } on http.ClientException {
