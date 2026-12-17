@@ -7,6 +7,7 @@ import 'core/async_view.dart';
 import 'core/repository.dart';
 import 'features/achievements/achievements_screen.dart';
 import 'features/auth/login_screen.dart';
+import 'features/coach/coach_screen.dart';
 import 'features/goals/goals_screen.dart';
 import 'features/history/history_screen.dart';
 import 'features/home/home_screen.dart';
@@ -158,6 +159,12 @@ class _AppShellState extends State<AppShell> {
     super.dispose();
   }
 
+  void _openCoach() {
+    Navigator.of(context).push(
+      MaterialPageRoute<void>(builder: (_) => CoachScreen(state: widget.state)),
+    );
+  }
+
   Future<void> _logout() async {
     if (_loggingOut) return;
     if (_track.status != TrackStatus.idle) {
@@ -249,6 +256,14 @@ class _AppShellState extends State<AppShell> {
               children: [
                 const ListTile(title: Text('CorreAI')),
                 ListTile(
+                  leading: const Icon(Icons.psychology_outlined),
+                  title: const Text('Coach', maxLines: 1),
+                  onTap: () {
+                    Navigator.pop(drawerContext);
+                    _openCoach();
+                  },
+                ),
+                ListTile(
                   leading: const Icon(Icons.settings_outlined),
                   title: const Text('Configurações', maxLines: 1),
                   onTap: () {
@@ -271,6 +286,14 @@ class _AppShellState extends State<AppShell> {
         ),
       ),
       body: IndexedStack(index: _index, children: screens),
+      floatingActionButton: _index == 0
+          ? FloatingActionButton.extended(
+              heroTag: 'coach',
+              onPressed: _openCoach,
+              icon: const Icon(Icons.psychology_outlined),
+              label: const Text('Coach'),
+            )
+          : null,
       bottomNavigationBar: _index == 5
           ? null
           : NavigationBar(

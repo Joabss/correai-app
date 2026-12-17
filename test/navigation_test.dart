@@ -114,7 +114,10 @@ void main() {
         }
         final body = switch (request.url.path) {
           '/activities' => {'content': [], 'page': 0, 'totalPages': 0},
-          '/goals' || '/goals/badges' || '/stats/records' || '/achievements/me' => <Object>[],
+          '/goals' ||
+          '/goals/badges' ||
+          '/stats/records' ||
+          '/achievements/me' => <Object>[],
           '/users/me' => {
             'name': 'Teste',
             'email': 'new@example.test',
@@ -261,6 +264,57 @@ void main() {
     expect(find.widgetWithText(FilledButton, 'Entrar'), findsOneWidget);
   });
 
+  testWidgets('coach opens from home button and drawer', (tester) async {
+    SharedPreferences.setMockInitialValues({});
+    final store = MemoryStore()
+      ..value = jsonEncode({'accessToken': 'access', 'refreshToken': 'r'});
+    final client = MockClient((request) async {
+      if (request.url.path == '/users/me/photo') return http.Response('', 404);
+      final body = switch (request.url.path) {
+        '/activities' => {'content': [], 'page': 0, 'totalPages': 0},
+        '/goals' ||
+        '/goals/badges' ||
+        '/stats/records' ||
+        '/achievements/me' => <Object>[],
+        '/users/me' => {'anonymous': true},
+        '/stats/summary' => {
+          'kmWeek': 0,
+          'kmMonth': 0,
+          'activitiesWeek': 0,
+          'streak': 0,
+          'longestDistance': 0,
+        },
+        '/stats/evolution' => {'items': []},
+        _ => throw StateError('Unexpected path: ${request.url.path}'),
+      };
+      return http.Response(jsonEncode(body), 200);
+    });
+    await tester.pumpWidget(
+      CorreAiApp(
+        api: ApiClient(client: client, sessionStore: store),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.widgetWithText(FloatingActionButton, 'Coach'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pergunte ao coach'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.byTooltip('Open navigation menu'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.widgetWithText(ListTile, 'Coach'));
+    await tester.pumpAndSettle();
+    expect(find.text('Pergunte ao coach'), findsOneWidget);
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Atividades').last);
+    await tester.pumpAndSettle();
+    expect(find.widgetWithText(FloatingActionButton, 'Coach'), findsNothing);
+  });
+
   for (final failDelete in [false, true]) {
     testWidgets(
       failDelete
@@ -279,7 +333,10 @@ void main() {
           }
           final body = switch (request.url.path) {
             '/activities' => {'content': [], 'page': 0, 'totalPages': 0},
-            '/goals' || '/goals/badges' || '/stats/records' || '/achievements/me' => <Object>[],
+            '/goals' ||
+            '/goals/badges' ||
+            '/stats/records' ||
+            '/achievements/me' => <Object>[],
             '/users/me' => {'anonymous': true},
             '/stats/summary' => {
               'kmWeek': 0,
@@ -310,7 +367,7 @@ void main() {
             )
             .map((item) => (item.title as Text).data)
             .toList();
-        expect(drawerItems, ['CorreAI', 'Configurações', 'Sair']);
+        expect(drawerItems, ['CorreAI', 'Coach', 'Configurações', 'Sair']);
         await tester.tap(find.text('Sair').last);
         await tester.pumpAndSettle();
         expect(find.text('Sair da conta?'), findsOneWidget);
@@ -368,7 +425,10 @@ void main() {
       if (request.url.path == '/users/me/photo') return http.Response('', 404);
       final body = switch (request.url.path) {
         '/activities' => {'content': [], 'page': 0, 'totalPages': 0},
-        '/goals' || '/goals/badges' || '/stats/records' || '/achievements/me' => <Object>[],
+        '/goals' ||
+        '/goals/badges' ||
+        '/stats/records' ||
+        '/achievements/me' => <Object>[],
         '/users/me' => {
           'name': 'Teste',
           'email': 'test@example.test',
@@ -448,7 +508,10 @@ void main() {
         }
         final body = switch (request.url.path) {
           '/activities' => {'content': [], 'page': 0, 'totalPages': 0},
-          '/goals' || '/goals/badges' || '/stats/records' || '/achievements/me' => <Object>[],
+          '/goals' ||
+          '/goals/badges' ||
+          '/stats/records' ||
+          '/achievements/me' => <Object>[],
           '/users/me' => {'anonymous': true},
           '/stats/summary' => {
             'kmWeek': 0,
@@ -492,7 +555,10 @@ void main() {
       if (request.url.path == '/users/me/photo') return http.Response('', 404);
       final body = switch (request.url.path) {
         '/activities' => {'content': [], 'page': 0, 'totalPages': 0},
-        '/goals' || '/goals/badges' || '/stats/records' || '/achievements/me' => <Object>[],
+        '/goals' ||
+        '/goals/badges' ||
+        '/stats/records' ||
+        '/achievements/me' => <Object>[],
         '/users/me' => {'anonymous': true},
         '/stats/summary' => {
           'kmWeek': 0,
@@ -563,7 +629,10 @@ void main() {
       if (request.url.path == '/users/me/photo') return http.Response('', 404);
       final body = switch (request.url.path) {
         '/activities' => {'content': [], 'page': 0, 'totalPages': 0},
-        '/goals' || '/goals/badges' || '/stats/records' || '/achievements/me' => <Object>[],
+        '/goals' ||
+        '/goals/badges' ||
+        '/stats/records' ||
+        '/achievements/me' => <Object>[],
         '/users/me' => {'anonymous': true},
         '/stats/summary' => {
           'kmWeek': 0,
